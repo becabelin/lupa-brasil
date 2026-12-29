@@ -29,6 +29,8 @@ export function PixelatedCarousel({
   const [grid, setGrid] = useState({ rows: 0, cols: 0, height: 0, width: 0 });
   const isInitialized = grid.rows > 0 && grid.cols > 0;
   const [isFirstCycle, setIsFirstCycle] = useState(true);
+  /** Só depois da primeira foto pronta a próxima começa a baixar. */
+  const [firstLoaded, setFirstLoaded] = useState(false);
 
   const sizeOfBox = useMemo(() => {
     if (grid.rows === 0 || grid.cols === 0) return { h: 0, w: 0 };
@@ -178,21 +180,29 @@ export function PixelatedCarousel({
         </span>
       ) : null}
       <div className="relative z-0 h-full w-full">
-        {images.map((image, index) => (
-          <Image
-            src={image}
-            key={`${image}-${index}`}
-            alt={alt}
-            fill
-            sizes="100vw"
-            priority={index === 0}
-            className="object-cover"
-            style={{
-              zIndex: activeImageIndex % images.length === index ? 10 : 0,
-              opacity: activeImageIndex % images.length === index ? 1 : 0,
-            }}
-          />
-        ))}
+        {images.map((image, index) => {
+          const isActive = activeImageIndex === index;
+          const isNext = (activeImageIndex + 1) % images.length === index;
+          if (!isActive && !(isNext && firstLoaded)) return null;
+
+          return (
+            <Image
+              src={image}
+              key={`${image}-${index}`}
+              alt={alt}
+              fill
+              sizes="100vw"
+              priority={index === 0}
+              onLoad={index === 0 ? () => setFirstLoaded(true) : undefined}
+              onError={index === 0 ? () => setFirstLoaded(true) : undefined}
+              className="object-cover"
+              style={{
+                zIndex: isActive ? 10 : 0,
+                opacity: isActive ? 1 : 0,
+              }}
+            />
+          );
+        })}
       </div>
     </div>
   );

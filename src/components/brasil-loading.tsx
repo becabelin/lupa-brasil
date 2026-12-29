@@ -1,11 +1,12 @@
 "use client";
 
 import { PixelatedCarousel } from "@/components/pixelated-carousel";
+import { INTRO_FIRST_IMAGE } from "@/lib/intro-image";
 import { cn } from "@/lib/utils";
 
 /** Fotos P&B do Brasil para a tela de carregamento (domínio público / acervo do site). */
 export const BRASIL_LOADING_IMAGES = [
-  "/brasil/cristo.jpg",
+  INTRO_FIRST_IMAGE,
   "/brasil/congresso-wmc.jpg",
   "/brasil/amazonia-conselho.jpg",
   "/brasil/iguacu.jpg",

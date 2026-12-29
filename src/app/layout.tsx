@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
+import { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import { AccessibilityProvider } from "@/components/accessibility";
 import { CookieConsent } from "@/components/cookie-consent";
 import { ReadingGate } from "@/components/reading-gate";
@@ -11,6 +13,7 @@ import {
   websiteJsonLd,
 } from "@/components/json-ld";
 import { A11Y_BOOT_SCRIPT } from "@/lib/a11y-boot";
+import { INTRO_FIRST_IMAGE } from "@/lib/intro-image";
 import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -27,6 +30,14 @@ const body = Space_Grotesk({
 });
 
 const siteUrl = getSiteUrl();
+
+/** Primeira foto da abertura: o navegador já baixa, sem esperar o JavaScript. */
+const { props: introPhoto } = getImageProps({
+  src: INTRO_FIRST_IMAGE,
+  alt: "",
+  fill: true,
+  sizes: "100vw",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -94,6 +105,13 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  preload(introPhoto.src, {
+    as: "image",
+    imageSrcSet: introPhoto.srcSet,
+    imageSizes: introPhoto.sizes,
+    fetchPriority: "high",
+  });
+
   return (
     <html
       lang="pt-BR"
